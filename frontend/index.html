@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Search System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="14" cy="16" r="2" fill="currentColor"/>
+                    <circle cx="26" cy="16" r="2" fill="currentColor"/>
+                    <path d="M13 26C13 26 15 29 20 29C25 29 27 26 27 26" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <h1>Face Search</h1>
+            </div>
+            <nav class="nav">
+                <button class="nav-btn active" data-page="search">Search</button>
+                <button class="nav-btn" data-page="upload">Upload</button>
+                <button class="nav-btn" data-page="index">Index</button>
+                <button class="nav-btn" data-page="stats">Stats</button>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Search Page -->
+            <div id="search-page" class="page active">
+                <div class="page-header">
+                    <h2>Search by Face</h2>
+                    <p>Upload an image containing a face to find similar faces in your collection</p>
+                </div>
+
+                <div class="upload-zone" id="search-upload-zone">
+                    <input type="file" id="search-file-input" accept="image/*" hidden>
+                    <div class="upload-content">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <h3>Upload Query Image</h3>
+                        <p>Drag & drop or click to browse</p>
+                        <p class="file-types">Supports: JPG, PNG, WebP, BMP</p>
+                    </div>
+                </div>
+
+                <div class="search-controls">
+                    <div class="control-group">
+                        <label for="threshold-slider">Similarity Threshold: <span id="threshold-value">0.4</span></label>
+                        <input type="range" id="threshold-slider" min="0.3" max="0.9" step="0.05" value="0.4">
+                        <small style="color: var(--text-tertiary); margin-top: 0.5rem; display: block;">
+                            💡 Adjust slider to refine results (auto-updates after upload)
+                        </small>
+                    </div>
+                    <div class="control-group">
+                        <label for="max-results">Max Results:</label>
+                        <select id="max-results">
+                            <option value="10">10</option>
+                            <option value="20" selected>20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        <button id="rescan-btn" class="btn btn-secondary" style="margin-top: 1rem; display: none;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 4 23 10 17 10"></polyline>
+                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                            </svg>
+                            Search Again
+                        </button>
+                    </div>
+                </div>
+
+                <div id="search-results" class="results-container" style="display: none;">
+                    <div class="results-header">
+                        <h3>Search Results</h3>
+                        <span id="results-count" class="badge">0 matches</span>
+                    </div>
+                    <div id="results-grid" class="results-grid"></div>
+                </div>
+            </div>
+
+            <!-- Upload Page -->
+            <div id="upload-page" class="page">
+                <div class="page-header">
+                    <h2>Upload Images</h2>
+                    <p>Add images to your collection. You'll need to index them afterwards.</p>
+                </div>
+
+                <div class="upload-zone" id="upload-zone">
+                    <input type="file" id="file-input" accept="image/*" multiple hidden>
+                    <div class="upload-content">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        <h3>Upload Images</h3>
+                        <p>Drag & drop or click to browse</p>
+                        <p class="file-types">Supports: JPG, PNG, WebP, BMP (multiple files)</p>
+                    </div>
+                </div>
+
+                <div id="upload-progress" class="upload-progress" style="display: none;">
+                    <h4>Uploading...</h4>
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                    <p id="upload-status">0 / 0 files</p>
+                </div>
+
+                <div id="upload-results" class="upload-results" style="display: none;"></div>
+            </div>
+
+            <!-- Index Page -->
+            <div id="index-page" class="page">
+                <div class="page-header">
+                    <h2>Index Images</h2>
+                    <p>Process images to extract face embeddings for searching</p>
+                </div>
+
+                <div class="action-card">
+                    <h3>Index All Images</h3>
+                    <p>Process all images in your collection and extract face embeddings.</p>
+                    <button id="index-all-btn" class="btn btn-primary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                        </svg>
+                        Index All Images
+                    </button>
+                </div>
+
+                <div id="indexing-progress" class="indexing-progress" style="display: none;">
+                    <h4>Indexing in progress...</h4>
+                    <div class="progress-info">
+                        <span id="indexing-status">Processing images...</span>
+                    </div>
+                </div>
+
+                <div id="indexing-results" class="indexing-results" style="display: none;"></div>
+            </div>
+
+            <!-- Stats Page -->
+            <div id="stats-page" class="page">
+                <div class="page-header">
+                    <h2>Statistics</h2>
+                    <p>Overview of your face search database</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <circle cx="12" cy="10" r="3"></circle>
+                                <path d="M6.168 18.849A4 4 0 0 1 10 16h4a4 4 0 0 1 3.834 2.855"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <h4>Total Faces</h4>
+                            <p id="stat-faces" class="stat-value">-</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <h4>Unique Images</h4>
+                            <p id="stat-images" class="stat-value">-</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <h4>Database Status</h4>
+                            <p id="stat-status" class="stat-value">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="refresh-stats-btn" class="btn btn-secondary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                        </svg>
+                        Refresh Stats
+                    </button>
+                    <button id="clear-db-btn" class="btn btn-danger">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                        Clear Database
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+        <p id="loading-text">Processing...</p>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,46 @@
+INFO:face_engine:Initialized FaceEngine with model=ArcFace, detector=retinaface
+INFO:vector_store:Loaded existing collection: face_embeddings
+INFO:__main__:Mounted frontend from /Users/q188/poc/rag-image-face-search/frontend
+INFO:     Will watch for changes in these directories: ['/Users/q188/poc/rag-image-face-search/backend']
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [21075] using WatchFiles
+INFO:face_engine:Initialized FaceEngine with model=ArcFace, detector=retinaface
+INFO:vector_store:Loaded existing collection: face_embeddings
+INFO:__mp_main__:Mounted frontend from /Users/q188/poc/rag-image-face-search/frontend
+INFO:main:Mounted frontend from /Users/q188/poc/rag-image-face-search/frontend
+INFO:     Started server process [21144]
+INFO:     Waiting for application startup.
+INFO:main:Starting Face Search System
+INFO:main:API available at http://0.0.0.0:8000/api
+INFO:main:Docs available at http://0.0.0.0:8000/docs
+INFO:     Application startup complete.
+INFO:     127.0.0.1:50876 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50878 - "GET /api/stats HTTP/1.1" 200 OK
+INFO:vector_store:Clearing database using ChromaDB reset...
+INFO:vector_store:ChromaDB client reset successful
+INFO:vector_store:Created fresh collection: face_embeddings
+INFO:vector_store:Database cleared. Count: 0
+INFO:vector_store:✓ Database successfully cleared
+INFO:api.routes:Database cleared. Stats: {'total_faces': 0, 'unique_images': 0, 'collection_name': 'face_embeddings', 'persist_directory': '/Users/q188/poc/rag-image-face-search/data/vector_db'}
+INFO:     127.0.0.1:50880 - "POST /api/clear HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50882 - "GET /api/stats HTTP/1.1" 200 OK
+INFO:watchfiles.main:2 changes detected
+WARNING:  WatchFiles detected changes in 'vector_store.py', 'api/routes.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:main:Shutting down Face Search System
+INFO:     Application shutdown complete.
+INFO:     Finished server process [21144]
+INFO:watchfiles.main:3 changes detected
+INFO:watchfiles.main:3 changes detected
+INFO:face_engine:Initialized FaceEngine with model=ArcFace, detector=retinaface
+INFO:vector_store:Loaded existing collection: face_embeddings
+INFO:__mp_main__:Mounted frontend from /Users/q188/poc/rag-image-face-search/frontend
+INFO:main:Mounted frontend from /Users/q188/poc/rag-image-face-search/frontend
+INFO:     Started server process [21655]
+INFO:     Waiting for application startup.
+INFO:main:Starting Face Search System
+INFO:main:API available at http://0.0.0.0:8000/api
+INFO:main:Docs available at http://0.0.0.0:8000/docs
+INFO:     Application startup complete.
+INFO:watchfiles.main:3 changes detected
